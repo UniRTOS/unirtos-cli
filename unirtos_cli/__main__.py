@@ -29,6 +29,9 @@ import argparse
 import importlib.resources as resources
 import importlib
 import re
+from urllib import error as urllib_error
+from urllib import parse as urllib_parse
+from urllib import request as urllib_request
 
 # ===================== Version Compatibility Handling =====================
 try:
@@ -810,7 +813,112 @@ def list_local_demo_versions(unirtos_root: Path) -> dict:
     return demo_versions
 
 
-def list_remote_demo_versions(unirtos_root: Path, config: dict = None, force: bool = False, silent: bool = False) -> dict:
+def _fetch_github_topic_search_with_curl(url: str) -> dict:
+    """Fetch GitHub topic search through curl when urllib is rate-limited."""
+    curl_path = shutil.which("curl")
+    if not curl_path:
+        raise RuntimeError("curl is not available")
+
+    result = subprocess.run(
+        [
+            curl_path,
+            "--silent",
+            "--show-error",
+            "--location",
+            "--fail",
+            "--header", "Accept: application/vnd.github+json",
+            "--header", "User-Agent: unirtos-cli",
+            "--header", "X-GitHub-Api-Version: 2022-11-28",
+            url,
+        ],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"curl request failed (exit code {result.returncode}): "
+            f"{result.stderr.strip()}"
+        )
+
+    try:
+        payload = json.loads(result.stdout)
+    except json.JSONDecodeError as e:
+        raise RuntimeError("curl returned invalid JSON") from e
+
+    if not isinstance(payload, dict):
+        raise RuntimeError("curl returned invalid GitHub search data")
+    return payload
+
+
+def _list_github_demo_names_by_topic(topic: str) -> set:
+    """Return demo repository names tagged with a GitHub topic."""
+    if topic not in {"wifi", "eigen"}:
+        raise RuntimeError(f"Unsupported demo topic: {topic}")
+
+    query = urllib_parse.urlencode({
+        "q": f"topic:{topic} org:UniRTOS",
+        "per_page": 100,
+    })
+    request = urllib_request.Request(
+        f"https://api.github.com/search/repositories?{query}",
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "unirtos-cli",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
+
+    url = f"https://api.github.com/search/repositories?{query}"
+    try:
+        with urllib_request.urlopen(request, timeout=30) as response:
+            payload = json.load(response)
+    except urllib_error.HTTPError as e:
+        if e.code != 403:
+            raise RuntimeError(
+                f"GitHub topic query failed for '{topic}' (HTTP {e.code})"
+            ) from e
+        try:
+            payload = _fetch_github_topic_search_with_curl(url)
+        except RuntimeError as curl_error:
+            raise RuntimeError(
+                f"GitHub topic query failed for '{topic}' (HTTP 403): "
+                f"{str(curl_error)}"
+            ) from curl_error
+    except urllib_error.URLError as e:
+        raise RuntimeError(
+            f"GitHub topic query failed for '{topic}': {str(e.reason)}"
+        ) from e
+    except json.JSONDecodeError as e:
+        raise RuntimeError(
+            f"GitHub topic query returned invalid JSON for '{topic}'"
+        ) from e
+
+    items = payload.get("items", []) if isinstance(payload, dict) else []
+    if not isinstance(items, list):
+        raise RuntimeError(f"GitHub topic query returned invalid data for '{topic}'")
+
+    return {
+        str(item["name"]).lower()
+        for item in items
+        if isinstance(item, dict)
+        and isinstance(item.get("name"), str)
+        and topic in {
+            str(repo_topic).lower()
+            for repo_topic in (item.get("topics") or [])
+            if isinstance(repo_topic, str)
+        }
+    }
+
+
+def list_remote_demo_versions(
+    unirtos_root: Path,
+    config: dict = None,
+    force: bool = False,
+    silent: bool = False,
+    topic: str = "",
+) -> dict:
     """
     List remote demo versions from official demo manifest repository.
 
@@ -819,6 +927,7 @@ def list_remote_demo_versions(unirtos_root: Path, config: dict = None, force: bo
         config: Environment configuration dictionary (optional)
         force: Whether to force update the manifest repository
         silent: Whether to suppress logs during sync. Default is False.
+        topic: Optional GitHub topic filter ("wifi" or "eigen")
 
     Returns:
         dict: Dictionary of demo names and their remote versions
@@ -834,7 +943,17 @@ def list_remote_demo_versions(unirtos_root: Path, config: dict = None, force: bo
     repo_url = env_setup.resolve_manifest_repo_url(config if isinstance(config, dict) else {}, "demos")
 
     sync_manifest_repo(repo_url, demo_manifest_root, config, force, specified_branch=branch, silent=silent)
-    return list_local_demo_versions(unirtos_root)
+    demo_versions = list_local_demo_versions(unirtos_root)
+
+    if topic:
+        topic_demo_names = _list_github_demo_names_by_topic(topic)
+        demo_versions = {
+            demo_name: versions
+            for demo_name, versions in demo_versions.items()
+            if demo_name.lower() in topic_demo_names
+        }
+
+    return demo_versions
 
 def format_output(data: dict, is_json: bool) -> None:
     """
@@ -1237,6 +1356,7 @@ def handle_ls_sdk(args: argparse.Namespace) -> None:
             # Check if manifest needs refresh (for logging purposes)
             env_setup = importlib.import_module("unirtos_cli.unirtos_env_setup")
             sdk_manifest_root = unirtos_root / "sdk" / "manifests"
+            repo_url = env_setup.resolve_manifest_repo_url(config, "sdk")
             
             # Pre-check: will manifest be synced?
             will_sync = False
@@ -1391,7 +1511,13 @@ def handle_ls_demos(args: argparse.Namespace) -> None:
             else:
                 print("INFO: Fetching remote demo version list from local cache, please wait...")
         
-        demo_versions = list_remote_demo_versions(unirtos_root, config, args.force, silent=True)
+        demo_versions = list_remote_demo_versions(
+            unirtos_root,
+            config,
+            args.force,
+            silent=True,
+            topic=args.topic,
+        )
         output_data = {
             "success": True,
             "message": "Demo versions fetched successfully",
@@ -1652,6 +1778,21 @@ Usage Examples:
         "-j", "--json-output",
         action="store_true",
         help="Output result in JSON format"
+    )
+    topic_group = parser_ls_demos.add_mutually_exclusive_group()
+    topic_group.add_argument(
+        "--wifi",
+        action="store_const",
+        const="wifi",
+        dest="topic",
+        help="List demos tagged with the GitHub topic 'wifi'"
+    )
+    topic_group.add_argument(
+        "--eigen",
+        action="store_const",
+        const="eigen",
+        dest="topic",
+        help="List demos tagged with the GitHub topic 'eigen'"
     )
 
     return parser

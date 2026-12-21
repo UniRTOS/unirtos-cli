@@ -1,39 +1,41 @@
-# UniRTOS CLI 用户使用手册
+# UniRTOS CLI User Guide
 
-**版本：** unirtos-cli v1.0.20+
-**适用平台：** Windows / Linux / macOS（目前编译工具链仅支持 Windows 系统）
+English | [中文](https://github.com/UniRTOS/unirtos-cli/blob/master/README.zh.md)
+
+**Version:** unirtos-cli v1.0.20+
+**Supported platforms:** Windows / Linux / macOS (the current compilation toolchain supports Windows only)
 
 ---
 
-## 1. 前提条件
+## 1. Prerequisites
 
-在使用 unirtos-cli 之前，请确保以下工具已安装并配置到系统 `PATH`：
+Before using unirtos-cli, make sure the following tools are installed and available in the system `PATH`:
 
-| 工具 | 说明 | 最低版本 |
-|------|------|----------|
-| **Python** | 运行 CLI 工具本身 | 3.9+ |
-| **Git** | 拉取 SDK 与库源码 | 2.40+ |
-| **unirtos 工具链** | 提供 `unirtos` 命令用于编译 | 1.0.5+ |
+| Tool | Description | Minimum version |
+|------|-------------|-----------------|
+| **Python** | Runs the CLI itself | 3.9+ |
+| **Git** | Downloads SDK and library source code | 2.40+ |
+| **UniRTOS toolchain** | Provides the `unirtos` command used for compilation | 1.0.5+ |
 
-验证命令：
+Verify the installation:
 
 ```bash
-python --version    # 或 python3 --version
+python --version    # or python3 --version
 git --version
 unirtos --version
 ```
 
 ---
 
-## 2. 安装
+## 2. Installation
 
 ```bash
 pip install unirtos-cli
 ```
 
-安装完成后，`unirtos-cli` 命令即可在终端中全局使用。
+After installation, the `unirtos-cli` command is available globally in the terminal.
 
-升级到最新版：
+Upgrade to the latest version:
 
 ```bash
 pip install --upgrade unirtos-cli
@@ -41,55 +43,55 @@ pip install --upgrade unirtos-cli
 
 ---
 
-## 3. 快速开始
+## 3. Quick Start
 
 ```bash
-# 1. 创建并进入项目目录
+# 1. Create and enter a project directory
 unirtos-cli new unirtos-app
 cd unirtos-app
 
-# 2. 编辑 env_config.json（见第 4 节）
+# 2. Edit env_config.json (see Section 4)
 
-# 3. 拉取 SDK 与依赖库
+# 3. Download the SDK and dependent libraries
 unirtos-cli env-setup
 
-# 4. 编译
+# 4. Build
 unirtos-cli build
 ```
 
-说明：`env-setup` 执行完成后，会在 App 根目录自动生成 `<app-name>.code-workspace`，可一键在 VSCode 打开 App、SDK 与依赖库代码。
+After `env-setup` completes, an `<app-name>.code-workspace` file is automatically generated in the application root. It can open the application, SDK, and dependent library code in VS Code.
 
-编译产物默认输出到项目目录下的 `qos_build/release/<version>/`。
+Build output is written by default to `qos_build/release/<version>/` under the project directory.
 
 ---
 
-## 4. 配置文件详解 (env_config.json)
+## 4. Configuration File (`env_config.json`)
 
-`env_config.json` 是项目根目录下的核心配置文件，由 `new` 命令自动生成模板，用户需在其中填写模块名称等信息。针对基于模板创建项目的场景，`sdk.version` 会自动写入最新可用 SDK 版本。
+`env_config.json` is the main configuration file in the project root. The `new` command creates a template, and the user fills in values such as the module name. When creating a project from the template, `sdk.version` is automatically set to the latest available SDK version.
 
-### 使用建议（推荐）
+### Recommended fields
 
-对于绝大多数用户，日常只需要关注并维护以下字段：
+Most users only need to maintain these fields:
 
-- `build.module`：编译模组型号
-- `build.version`：目标版本号
-- `build.jobs`：并发编译线程数
-- `sdk.version`：SDK 版本
-- `libraries.list[].name` / `libraries.list[].version`：依赖库名称与版本
+- `build.module`: target module/model
+- `build.version`: target firmware version
+- `build.jobs`: number of parallel build jobs
+- `sdk.version`: SDK version
+- `libraries.list[].name` / `libraries.list[].version`: library name and version
 
-### 切换 git 仓库镜像源
+### Switch the Git repository mirror
 
-使用全局命令配置镜像源：
+Use the global command:
 
 ```bash
 unirtos-cli git-mirror [<mirror>]
 ```
 
-- `<mirror>` 可选值：`github`、`gitee`
-- 省略 `<mirror>`：查询当前配置
-- 若从未配置过：默认值为 `github`
+- `<mirror>` can be `github` or `gitee`.
+- Omit `<mirror>` to query the current configuration.
+- If no mirror has been configured, the default is `github`.
 
-### 完整示例
+### Complete example
 
 ```json
 {
@@ -113,129 +115,129 @@ unirtos-cli git-mirror [<mirror>]
 }
 ```
 
-### 字段说明
+### Field reference
 
-#### 顶层字段
+#### Top-level fields
 
-| 字段 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `unirtos_root` | string | 否 | UniRTOS 全局存储根目录的**绝对路径**。留空时自动使用默认路径：`~/.unirtos`（Linux/macOS）或 `C:\Users\<用户名>\.unirtos`（Windows）。 |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `unirtos_root` | string | No | Absolute path of the global UniRTOS storage root. When empty, the default is `~/.unirtos` on Linux/macOS or `C:\Users\<username>\.unirtos` on Windows. |
 
-#### `build` 对象
+#### `build` object
 
-控制 `unirtos-cli build` 的编译行为。所有字段均可被 CLI 参数覆盖。
+Controls the behavior of `unirtos-cli build`. CLI arguments can override every field.
 
-| 字段 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `module` | string | **是** | SDK 模块/硬件平台名称，例如 `EG800ZCN_LA`。对应 `unirtos make --project` 参数。 |
-| `version` | string | 否 | 固件版本字符串，例如 `EG800ZCNLAR01A01_BETA_OCPU_20260513`。留空时默认使用应用根目录名称。对应 `unirtos make --version` 参数。 |
-| `jobs` | integer | 否 | 并行编译线程数。省略时默认为 `4`。可用 `-j` 参数临时覆盖。 |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `module` | string | **Yes** | SDK module/hardware platform name, for example `EG800ZCN_LA`. Corresponds to the `unirtos make --project` argument. |
+| `version` | string | No | Firmware version string, for example `EG800ZCNLAR01A01_BETA_OCPU_20260513`. When empty, the application root directory name is used. Corresponds to `unirtos make --version`. |
+| `jobs` | integer | No | Number of parallel build jobs. Defaults to `4`. It can be overridden temporarily with `-j`. |
 
-#### `sdk` 对象
+#### `sdk` object
 
-| 字段 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `version` | string | **是** | 要使用的 SDK 版本号，例如 `1.0.0`。模板创建场景下会默认写入最新可用版本；`env-setup` 会将该值映射为 SDK Git 标签 `v<version>`（如 `v1.0.0`）进行源码检出并存储。 |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `version` | string | **Yes** | SDK version to use, for example `1.0.0`. Template-based projects use the latest available version by default. `env-setup` maps this value to the Git tag `v<version>` (for example `v1.0.0`) when checking out and storing the source. |
 
-#### `libraries` 对象
+#### `libraries` object
 
-| 字段 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `list` | array | 否 | 依赖库列表。每项包含 `name`（库名）和 `version`（版本号）两个字段。不需要任何外部库时可省略 `list` 或置为空数组 `[]`。 |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `list` | array | No | List of dependent libraries. Each item contains `name` and `version`. Omit `list`, or set it to `[]`, when no external libraries are required. |
 
-##### 库列表项
+##### Library list item
 
-| 字段 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `name` | string | **是** | 库名称，需与 Manifest 仓库中的目录名一致。 |
-| `version` | string | **是** | 库版本号，例如 `2.0.0`。 |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | string | **Yes** | Library name. It must match a directory name in the manifest repository. |
+| `version` | string | **Yes** | Library version, for example `2.0.0`. |
 
 ---
 
-## 5. 命令参考
+## 5. Command Reference
 
-### 5.1 `git-mirror` — 查询/设置全局镜像源
+### 5.1 `git-mirror` - Query or set the global mirror
 
 ```bash
 unirtos-cli git-mirror [<mirror>]
 ```
 
-| 参数 | 默认值 | 说明 |
-|------|--------|------|
-| `mirror` | 省略 | 可选值：`github`、`gitee`。省略时查询当前镜像。 |
+| Argument | Default | Description |
+|----------|---------|-------------|
+| `mirror` | Omitted | Valid values: `github` or `gitee`. Omit it to query the current mirror. |
 
-**示例：**
+Examples:
 
 ```bash
-# 查询当前镜像
+# Query the current mirror
 unirtos-cli git-mirror
 
-# 切换到 gitee
+# Switch to Gitee
 unirtos-cli git-mirror gitee
 
-# 切回 github
+# Switch back to GitHub
 unirtos-cli git-mirror github
 ```
 
 ---
 
-### 5.2 `new` — 创建新项目
+### 5.2 `new` - Create a new project
 
-创建一个新的项目。支持两种模式：
+Creates a project in one of two modes:
 
-1. 模板模式（默认）：基于 `app-tmpl` 创建项目。
-2. Demo 模式（`-r/--from-demo`）：基于远程同名 demo 仓库创建项目。
+1. Template mode (default): creates a project from `app-tmpl`.
+2. Demo mode (`-r/--from-demo`): creates a project from a remote demo repository with the same name.
 
 ```bash
 unirtos-cli new [-r] <project-name> [-v <version>] [-d <project-dir>] [-f]
 ```
 
-| 参数 | 默认值 | 说明 |
-|------|--------|------|
-| `project-name` | 必填 | 项目名称（仅名称，不允许路径分隔符）。 |
-| `-r`, `--from-demo` | 关闭 | 从远程 demo 创建项目。 |
-| `-v`, `--version` | 省略 | 指定远程 demo 版本（支持 `1.0.0` 或 `v1.0.0`）。仅可与 `-r` 同时使用；省略时自动选择最新版本。 |
-| `-d`, `--project-dir` | `.`（当前目录） | 项目基目录。最终目录为 `<project-dir>/<project-name>`。 |
-| `-f`, `--force` | 关闭 | 强制更新 `<unirtos_root>/demos/manifests` 后再选 demo。仅可与 `-r` 同时使用。 |
+| Argument | Default | Description |
+|----------|---------|-------------|
+| `project-name` | Required | Project name. Path separators are not allowed. |
+| `-r`, `--from-demo` | Off | Create the project from a remote demo. |
+| `-v`, `--version` | Omitted | Select a remote demo version (`1.0.0` or `v1.0.0`). Only valid with `-r`. If omitted, the latest version is selected. |
+| `-d`, `--project-dir` | `.` (current directory) | Base directory. The final directory is `<project-dir>/<project-name>`. |
+| `-f`, `--force` | Off | Force-update `<unirtos_root>/demos/manifests` before selecting the demo. Only valid with `-r`. |
 
-**行为说明：**
+Behavior:
 
-- 模板模式（不带 `-r`）创建项目时，会自动将新项目 `env_config.json` 中的 `sdk.version` 写为最新可用 SDK 版本。
+- Template mode (without `-r`) writes the latest available SDK version to the new project's `env_config.json`.
 
-**示例：**
+Examples:
 
 ```bash
-# 1) 基于模板创建（默认）
+# Create from the template
 unirtos-cli new unirtos-app
 
-# 2) 指定项目基目录
+# Specify the project base directory
 unirtos-cli new unirtos-app -d /path/to/workspace
 
-# 3) 基于远程 demo 创建（按 demo 名称匹配）
+# Create from a remote demo by name
 unirtos-cli new -r demo_a
 
-# 4) 基于远程 demo 创建（强制刷新本地缓存的 demo 列表信息）
+# Force-refresh the cached demo list
 unirtos-cli new -r demo_a -d /path/to/workspace -f
 
-# 5) 基于远程 demo 指定版本创建
+# Create a specific remote demo version
 unirtos-cli new -r demo_a -v 1.0.0
 ```
 
 ---
 
-### 5.3 `env-setup` — 拉取环境
+### 5.3 `env-setup` - Download the environment
 
-根据 `env_config.json` 的配置，拉取指定版本的 SDK 和所有依赖库到本地存储目录。
+Downloads the configured SDK version and all dependent libraries to the local storage directory.
 
 ```bash
 unirtos-cli env-setup [-d <project-dir>]
 ```
 
-| 参数 | 默认值 | 说明 |
-|------|--------|------|
-| `-d`, `--project-dir` | `.`（当前目录） | 包含 `env_config.json` 的项目目录。 |
+| Argument | Default | Description |
+|----------|---------|-------------|
+| `-d`, `--project-dir` | `.` (current directory) | Project directory containing `env_config.json`. |
 
-**示例：**
+Example:
 
 ```bash
 cd unirtos-app
@@ -244,55 +246,55 @@ unirtos-cli env-setup
 
 ---
 
-### 5.4 `build` — 编译项目
+### 5.4 `build` - Build the project
 
-调用 UniRTOS 工具链的 `unirtos make` 命令，以 **SDK 驱动** 模式编译当前外部应用。
+Calls the UniRTOS toolchain's `unirtos make` command to build the current external application in **SDK-driven** mode.
 
 ```bash
 unirtos-cli build [-d <project-dir>] [-j <jobs>] [-m <module>] [-v <version>]
 ```
 
-| 参数                   | 默认值                     | 优先级                                            | 说明                             |
-|-----------------------|---------------------------|--------------------------------------------------|---------------------------------|
-| `-d`, `--project-dir` | `.`                       | —                                                | 项目目录。                         |
-| `-j`, `--jobs`        | `4`                       | CLI > `env_config.build.jobs` > `4`              | 并行编译线程数。                    |
-| `-m`, `--module`      | `env_config.build.module` | CLI > `env_config.build.module`                  | 模块名，例如 `EG800ZCN_LA`。        |
-| `-v`, `--version`     | 应用根目录名称               | CLI > `env_config.build.version` > 应用根目录名称   | 固件版本字符串。                    |
+| Argument | Default | Priority | Description |
+|----------|---------|----------|-------------|
+| `-d`, `--project-dir` | `.` | - | Project directory. |
+| `-j`, `--jobs` | `4` | CLI > `env_config.build.jobs` > `4` | Number of parallel build jobs. |
+| `-m`, `--module` | `env_config.build.module` | CLI > `env_config.build.module` | Module name, for example `EG800ZCN_LA`. |
+| `-v`, `--version` | Application root directory name | CLI > `env_config.build.version` > application root directory name | Firmware version string. |
 
-**编译产物位置：**
+Build output location:
 
-```
+```text
 <project-dir>/qos_build/release/<version>/
 ```
 
-**示例：**
+Examples:
 
 ```bash
-# 使用 env_config.json 中的默认配置编译
+# Build with defaults from env_config.json
 unirtos-cli build
 
-# 指定模块和线程数（覆盖配置文件）
+# Override the module and job count
 unirtos-cli build --module EG800ZCN_LA --jobs 8
 
-# 指定完整版本字符串
+# Specify a complete version string
 unirtos-cli build -m EG800ZCN_LA -v EG800ZCNLAR01A01_BETA_OCPU_20260513
 ```
 
 ---
 
-### 5.5 `clean` — 清理构建产物
+### 5.5 `clean` - Remove build output
 
-删除项目目录下的所有编译产物（`qos_build/` 目录内容）。
+Deletes all build output under the project directory (`qos_build/`).
 
 ```bash
 unirtos-cli clean [-d <project-dir>]
 ```
 
-| 参数 | 默认值 | 说明 |
-|------|--------|------|
-| `-d`, `--project-dir` | `.` | 项目目录。 |
+| Argument | Default | Description |
+|----------|---------|-------------|
+| `-d`, `--project-dir` | `.` | Project directory. |
 
-**示例：**
+Example:
 
 ```bash
 unirtos-cli clean
@@ -300,81 +302,81 @@ unirtos-cli clean
 
 ---
 
-### 5.6 `menuconfig` — 打开配置菜单
+### 5.6 `menuconfig` - Open the configuration menu
 
-内核功能开关配置界面。
+Opens the kernel feature configuration interface.
 
 ```bash
 unirtos-cli menuconfig [-d <project-dir>]
 ```
 
-| 参数 | 默认值 | 说明 |
-|------|--------|------|
-| `-d`, `--project-dir` | `.`（当前目录） | 起始目录（向上查找 `env_config.json` 所在目录）。 |
+| Argument | Default | Description |
+|----------|---------|-------------|
+| `-d`, `--project-dir` | `.` (current directory) | Starting directory. The command searches upward for `env_config.json`. |
 
-**示例：**
+Examples:
 
 ```bash
-# 在当前项目目录执行
+# Run in the current project directory
 unirtos-cli menuconfig
 
-# 指定项目目录执行
+# Run in a specified project directory
 unirtos-cli menuconfig -d /path/to/project
 ```
 
 ---
 
-### 5.7 `version` — 查看 CLI 版本
+### 5.7 `version` - Show the CLI version
 
-输出当前安装的 unirtos-cli 版本号。
+Prints the installed unirtos-cli version.
 
 ```bash
 unirtos-cli version
 ```
 
-**示例输出：**
+Example output:
 
-```
+```text
 unirtos-cli v1.0.20
 ```
 
 ---
 
-### 5.8 `ls-sdk` — 查看 SDK 版本列表
+### 5.8 `ls-sdk` - List SDK versions
 
-列出本地已安装或远程可用的 SDK 版本。
+Lists locally installed or remotely available SDK versions.
 
 ```bash
 unirtos-cli ls-sdk [-r] [-f] [-j] [-d <project-dir>]
 ```
 
-| 参数 | 说明 |
-|------|------|
-| `-l`, `--local` | 查看本地已安装版本（**默认行为**，可省略）。 |
-| `-r`, `--remote` | 查看远程可用版本（从 Manifest 仓库读取）。 |
-| `-f`, `--force` | 强制刷新本地 Manifest 仓库缓存（默认 1 小时内不重复拉取）。仅在 `-r` 时有效。 |
-| `-j`, `--json-output` | 以 JSON 格式输出结果，便于脚本集成。 |
-| `-d`, `--project-dir` | 起始目录。命令会从该目录向上查找 `env_config.json`；若找到则使用其中的 `unirtos_root`，否则回退到 `~/.unirtos`。默认为当前目录。 |
+| Argument | Description |
+|----------|-------------|
+| `-l`, `--local` | List locally installed versions (**default**, can be omitted). |
+| `-r`, `--remote` | List remotely available versions from the manifest repository. |
+| `-f`, `--force` | Force-refresh the local manifest cache. The cache is normally reused for one hour. Only valid with `-r`. |
+| `-j`, `--json-output` | Output JSON for script integration. |
+| `-d`, `--project-dir` | Starting directory. The command searches upward for `env_config.json`. If found, it uses `unirtos_root`; otherwise it falls back to `~/.unirtos`. |
 
-**示例：**
+Examples:
 
 ```bash
-# 查看本地已安装的 SDK 版本
+# List locally installed SDK versions
 unirtos-cli ls-sdk
-# 输出：
+# Output:
 # Installed SDK versions:
 #   - 1.0
 #   - 1.1
 
-# 查看远程可用的 SDK 版本（使用缓存）
+# List remote SDK versions using the cache
 unirtos-cli ls-sdk -r
 
-# 强制刷新后查看远程版本
+# Force-refresh and list remote versions
 unirtos-cli ls-sdk -r -f
 
-# 以 JSON 格式输出远程版本列表
+# Output remote versions as JSON
 unirtos-cli ls-sdk -r -j
-# 输出：
+# Output:
 # {
 #   "success": true,
 #   "message": "Remote SDK versions fetched successfully",
@@ -383,35 +385,35 @@ unirtos-cli ls-sdk -r -j
 # }
 ```
 
-**缓存机制说明：** 远程版本查询会在本地缓存 Manifest 仓库（位于 `<unirtos_root>/sdk/manifests/`，若未命中应用配置则为 `~/.unirtos/sdk/manifests/`）。两次查询间隔不足 1 小时时自动使用缓存，不重复联网。使用 `-f` 可强制立即更新。
+Cache behavior: remote version queries cache the manifest repository at `<unirtos_root>/sdk/manifests/`, or `~/.unirtos/sdk/manifests/` when no application configuration is found. The cache is reused for one hour. Use `-f` to update it immediately.
 
 ---
 
-### 5.9 `ls-libs` — 查看库版本列表
+### 5.9 `ls-libs` - List library versions
 
-列出本地已安装或远程可用的依赖库及其版本。
+Lists locally installed or remotely available dependent libraries and versions.
 
 ```bash
 unirtos-cli ls-libs [-r] [-f] [-j] [-d <project-dir>]
 ```
 
-参数与 `ls-sdk` 完全一致，含义相同。
+The arguments are the same as for `ls-sdk`.
 
-`-d/--project-dir` 同样从该目录向上查找 `env_config.json`；若找到则使用其中的 `unirtos_root`，否则回退到 `~/.unirtos`。
+`-d/--project-dir` searches upward for `env_config.json`. If found, it uses `unirtos_root`; otherwise it falls back to `~/.unirtos`.
 
-**示例：**
+Examples:
 
 ```bash
-# 查看本地已安装的库
+# List locally installed libraries
 unirtos-cli ls-libs
-# 输出：
+# Output:
 # Installed libraries:
 #   component_a: 1.0.0, 2.0.0
 #   component_b: 1.2.0
 
-# 查看远程可用库及版本（JSON 格式）
+# List remote libraries and versions as JSON
 unirtos-cli ls-libs -r -j
-# 输出：
+# Output:
 # {
 #   "success": true,
 #   "message": "Remote library versions fetched successfully",
@@ -425,35 +427,35 @@ unirtos-cli ls-libs -r -j
 
 ---
 
-### 5.10 `ls-demos` — 查看 Demo 版本列表
+### 5.10 `ls-demos` - List demo versions
 
-列出远程 Demo 及其版本。
+Lists remote demos and their versions.
 
 ```bash
-unirtos-cli ls-demos [-f] [-j] [-d <project-dir>]
+unirtos-cli ls-demos [-f] [-j] [-d <project-dir>] [--wifi | --eigen]
 ```
 
-参数说明：
+| Argument | Description |
+|----------|-------------|
+| `-f`, `--force` | Force-update `<unirtos_root>/demos/manifests`, ignoring the one-hour update interval. |
+| `-j`, `--json-output` | Output JSON. |
+| `-d`, `--project-dir` | Starting directory. Searches upward for `env_config.json`; if found, uses `unirtos_root`; otherwise falls back to `~/.unirtos`. |
+| `--wifi` | Only list demos tagged with the GitHub `wifi` topic. |
+| `--eigen` | Only list demos tagged with the GitHub `eigen` topic. |
 
-| 参数 | 说明 |
-| --- | --- |
-| `-f`, `--force` | 强制更新 `<unirtos_root>/demos/manifests`（忽略 1 小时更新间隔）。 |
-| `-j`, `--json-output` | JSON 输出。 |
-| `-d`, `--project-dir` | 起始目录。命令会从该目录向上查找 `env_config.json`；若找到则使用其中的 `unirtos_root`，否则回退到 `~/.unirtos`。 |
-
-**示例：**
+Examples:
 
 ```bash
-# 查看 demo 版本（默认读取本地 manifests 缓存；必要时按策略更新）
+# List demo versions from the local manifest cache
 unirtos-cli ls-demos
-# 输出：
+# Output:
 # Remote demos:
 #   demo_a: 1.0.0
 #   demo_b: 2.0.0
 
-# 强制更新 manifests 后输出 JSON
+# Force-update the manifests and output JSON
 unirtos-cli ls-demos -f -j
-# 输出：
+# Output:
 # {
 #   "success": true,
 #   "message": "Demo versions fetched successfully",
@@ -463,22 +465,26 @@ unirtos-cli ls-demos -f -j
 #     "demo_b": ["2.0.0"]
 #   }
 # }
+
+# List demos by topic
+unirtos-cli ls-demos --wifi
+unirtos-cli ls-demos --eigen
 ```
 
 ---
 
-## 6. 基于模板的应用接入与编译配置
+## 6. Template Application Integration and Build Configuration
 
-本节用于说明：执行 `new` 生成模板后，如何按需调整应用侧 `CMakeLists.txt`，确保应用可被 SDK 正确识别并完成编译。
+This section explains how to adjust an application's `CMakeLists.txt` after generating a template project so that the SDK can identify and compile the application.
 
-### 6.1 `CMakeLists.txt` 最小接入要求
+### 6.1 Minimum `CMakeLists.txt` integration
 
-模板生成的 `CMakeLists.txt` 已满足外部应用编译契约，通常只需关注以下 2 点：
+The generated `CMakeLists.txt` already satisfies the external application build contract. Usually, only these two points need attention:
 
-1. 将你的源码目录加入 `target_sources(...)`。
-2. 将你的头文件目录加入 `target_include_directories(...)`。
+1. Add source directories to `target_sources(...)`.
+2. Add header directories to `target_include_directories(...)`.
 
-最常见的自定义方式是扩展源码目录。例如新增 `components/` 目录后：
+The most common customization is to extend the source list. For example, after adding a `components/` directory:
 
 ```cmake
 file(GLOB_RECURSE APP_SRC
@@ -494,60 +500,60 @@ target_include_directories(${target} PUBLIC
 )
 ```
 
-如果你新增的是子模块（子目录中也有 `CMakeLists.txt`），可以在顶层应用 `CMakeLists.txt` 中按需启用：
+If you add a submodule containing its own `CMakeLists.txt`, enable it from the top-level application `CMakeLists.txt`:
 
 ```cmake
 add_subdirectory_if_exist(app_components)
 ```
 
-### 6.2 推荐落地步骤
+### 6.2 Recommended workflow
 
 ```bash
-# 1) 初始化模板项目
+# 1. Initialize a template project
 unirtos-cli new unirtos-app
 cd unirtos-app
 
-# 2) 拉取环境
+# 2. Download the environment
 unirtos-cli env-setup
 
-# 3) 按需配置 menuconfig
+# 3. Configure menuconfig if needed
 unirtos-cli menuconfig
 
-# 4) 编写代码，并修改 CMakeLists.txt：补充你的源码/头文件路径
+# 4. Write code and update CMakeLists.txt with source/header paths
 
-# 5) 编译验证
+# 5. Verify the build
 unirtos-cli build
 ```
 
-### 6.3 常见失败原因
+### 6.3 Common failure causes
 
-1. `CMakeLists.txt` 未将新增 `.c` 文件加入 `target_sources`，导致链接缺符号。
-2. 头文件目录未加入 `target_include_directories`，导致编译找不到头文件。
-3. 依赖的底层组件未通过 menuconfig 进行正确配置，导致相关 API 或组件不可用。
+1. New `.c` files are not added to `target_sources`, causing unresolved symbols at link time.
+2. Header directories are not added to `target_include_directories`, causing headers to be unavailable during compilation.
+3. Required low-level components were not enabled in menuconfig, making APIs or components unavailable.
 
 ---
 
-## 7. 本地存储目录结构
+## 7. Local Storage Layout
 
-所有 SDK 与库源码统一存储在 `unirtos_root`（默认 `~/.unirtos/`）下，结构如下：
+SDK and library source code is stored under `unirtos_root` (default: `~/.unirtos/`):
 
-```
+```text
 ~/.unirtos/
 ├── sdk/
-│   ├── manifests/              ← SDK Manifest Git 仓库（ls-sdk -r 与 env-setup 共享）
+│   ├── manifests/              <- SDK manifest Git repository
 │   │   ├── .git/
 │   │   ├── v1.0.0/
-│   │   │   └── default.xml     ← v1.0.0 版本的 project 列表
+│   │   │   └── default.xml     <- project list for v1.0.0
 │   │   └── v1.0.1/
 │   │       └── default.xml
 │   ├── v1.0.0/
-│   │   ├── version.txt         ← 内容为 "1.0.0"，用于版本匹配校验
-│   │   └── ...                 ← SDK 源码（由 manifest 定义的各 Git 仓库）
+│   │   ├── version.txt         <- contains "1.0.0"
+│   │   └── ...                 <- SDK source repositories
 │   └── v1.0.1/
 │       ├── version.txt
 │       └── ...
 ├── demos/
-│   ├── manifests/              ← Demo Manifest Git 仓库（ls-demos 与 new -r 共享）
+│   ├── manifests/              <- Demo manifest Git repository
 │   ├── .git/
 │   ├── demo_a/
 │   │   └── v1.0.0/
@@ -556,7 +562,7 @@ unirtos-cli build
 │       └── v2.0.0/
 │           └── default.xml
 └── libraries/
-    ├── manifests/              ← 库 Manifest Git 仓库
+    ├── manifests/              <- Library manifest Git repository
     │   ├── .git/
     │   ├── component_a/
     │   │   ├── v1.0.0/
@@ -568,8 +574,8 @@ unirtos-cli build
     │           └── default.xml
     ├── component_a/
     │   ├── v1.0.0/
-    │   │   ├── version.txt     ← 内容为 "1.0.0"
-    │   │   └── ...             ← 库源码
+    │   │   ├── version.txt     <- contains "1.0.0"
+    │   │   └── ...
     │   └── v2.0.0/
     │       ├── version.txt
     │       └── ...
@@ -579,87 +585,91 @@ unirtos-cli build
             └── ...
 ```
 
-**版本增量管理：** 不同版本独立存储，互不覆盖。切换版本只需修改 `env_config.json` 中的版本号后重新执行 `env-setup`。
+Version management: each version is stored independently and is never overwritten. To switch versions, change the version in `env_config.json` and run `env-setup` again.
 
 ---
 
-## 8. 典型工作流
+## 8. Typical Workflows
 
-### 场景一：新建项目并首次编译
+### Scenario 1: Create a project and build it for the first time
 
 ```bash
-# 第 1 步：创建项目
+# Step 1: Create the project
 unirtos-cli new unirtos-app
 cd unirtos-app
 
-# 第 2 步：配置 env_config.json
-# 必填：build.module、sdk.version
-# 按需填写：build.version、build.jobs、libraries.list
+# Step 2: Configure env_config.json
+# Required: build.module, sdk.version
+# Optional: build.version, build.jobs, libraries.list
 
-# 第 3 步：拉取 SDK 和库（首次需联网）
+# Step 3: Download the SDK and libraries
 unirtos-cli env-setup
 
-# 第 4 步：编译
+# Step 4: Build
 unirtos-cli build
 
-# 编译产物在：./qos_build/release/<version>/
+# Output is written to ./qos_build/release/<version>/
 ```
 
-### 场景二：切换 SDK 版本
+### Scenario 2: Switch SDK versions
 
 ```bash
-# 1. 修改 env_config.json 中的 sdk.version 为新版本，例如 "2.2.0"
-# 2. 拉取新版本
+# 1. Change sdk.version in env_config.json, for example to "2.2.0"
+# 2. Download the new version
 unirtos-cli env-setup
-# 3. 重新编译
+# 3. Build again
 unirtos-cli build
 ```
 
-### 场景三：查询可用版本后添加依赖库
+### Scenario 3: Query available versions and add a library
 
 ```bash
-# 查看远端有哪些库可用
+# See which libraries are available
 unirtos-cli ls-libs -r
 
-# 查看某库的可用版本，在 JSON 中确认
+# Confirm a library's available versions in JSON
 unirtos-cli ls-libs -r -j
 
-# 在 env_config.json 的 libraries.list 中添加：
+# Add this to libraries.list in env_config.json:
 # { "name": "component_b", "version": "1.2.0" }
 
-# 重新执行 env-setup 拉取新库
+# Download the new library
 unirtos-cli env-setup
 
-# 重新编译（库会自动被 SDK CMake 集成进固件）
+# Build again
 unirtos-cli build
 ```
 
-### 场景四：基于远程 demo 创建项目
+### Scenario 4: Create a project from a remote demo
 
 ```bash
-# 基于远程 demo（自动选择最新版本）创建项目
+# Create from a remote demo and select the latest version
 unirtos-cli new -r demo_a
 
-# 基于远程 demo 指定版本创建项目
+# Create a specific demo version
 unirtos-cli new -r demo_a -v 1.0.0
 
-# 进入新建目录（目录名自动带版本后缀）
+# Enter the generated directory
 cd demo_a-1.0.0
 
-# 拉取 SDK 与依赖
+# Download the SDK and dependencies
 unirtos-cli env-setup
 
-# 编译
+# Build
 unirtos-cli build
 ```
 
-说明：
+Notes:
 
-1. `new -r` 会使用本地缓存的 `<unirtos_root>/demos/manifests`（必要时按策略更新）。
-2. 目标目录固定为 `<project-name>-<version>`，即使未显式传 `-v` 也会自动拼接版本号。
-3. 如需强制刷新 demo manifests，可加 `-f`：`unirtos-cli new -r demo_a -f`。
+1. `new -r` uses the cached `<unirtos_root>/demos/manifests` repository and updates it when required.
+2. The target directory is always `<project-name>-<version>`, even when `-v` is omitted.
+3. Add `-f` to force-refresh demo manifests:
 
-### 场景五：清理后重新编译
+   ```bash
+   unirtos-cli new -r demo_a -f
+   ```
+
+### Scenario 5: Clean and rebuild
 
 ```bash
 unirtos-cli clean
@@ -668,53 +678,53 @@ unirtos-cli build
 
 ---
 
-## 9. 常见问题
+## 9. Frequently Asked Questions
 
-### Q1：`env-setup` 时提示 "git not found"
+### Q1: `env-setup` reports "git not found"
 
-**原因：** 系统未安装 Git 或 Git 不在 `PATH` 中。
+**Cause:** Git is not installed or is not in `PATH`.
 
-**解决：** 安装 Git 并确保终端中 `git --version` 能正常输出，然后重新执行。
-
----
-
-### Q2：`build` 时提示 `'unirtos' command not found`
-
-**原因：** UniRTOS 交叉编译工具链未安装，或未添加到 `PATH`。
-
-**解决：** 安装官方工具链包，按其说明将工具链目录添加到系统 `PATH`，重新打开终端后再执行编译。
+**Solution:** Install Git, verify that `git --version` works in the terminal, then retry.
 
 ---
 
-### Q3：`build` 时提示 `SDK v2.1.0 not found`
+### Q2: `build` reports "'unirtos' command not found"
 
-**原因：** 尚未执行 `env-setup`，或 `sdk.version` 与已拉取的版本不一致。
+**Cause:** The UniRTOS cross-compilation toolchain is not installed or not in `PATH`.
 
-**解决：**
+**Solution:** Install the official toolchain package, add its directory to `PATH`, reopen the terminal, and retry.
+
+---
+
+### Q3: `build` reports "SDK v2.1.0 not found"
+
+**Cause:** `env-setup` has not been run, or `sdk.version` does not match the downloaded version.
+
+**Solution:**
 
 ```bash
-unirtos-cli env-setup   # 拉取配置文件中指定的 SDK 版本
+unirtos-cli env-setup
 unirtos-cli build
 ```
 
 ---
 
-### Q4：`env-setup` 后 `ls-sdk` 显示 SDK 版本未变化
+### Q4: `ls-sdk` does not show a newly downloaded SDK version
 
-**原因：** `ls-sdk` 默认显示**本地**版本（读取 `version.txt`），需使用 `-r` 查看远端可用版本。
+**Cause:** `ls-sdk` defaults to local versions and reads `version.txt`. Use `-r` to list remote versions.
 
 ```bash
-unirtos-cli ls-sdk        # 本地已安装版本
-unirtos-cli ls-sdk -r     # 远端可用版本
+unirtos-cli ls-sdk        # locally installed versions
+unirtos-cli ls-sdk -r     # remotely available versions
 ```
 
 ---
 
-### Q5：远端版本列表不是最新的
+### Q5: The remote version list is not current
 
-**原因：** Manifest 仓库缓存未过期（默认 1 小时刷新一次）。
+**Cause:** The manifest cache has not expired. It is refreshed once per hour by default.
 
-**解决：** 使用 `-f` 强制刷新：
+**Solution:** Force-refresh it:
 
 ```bash
 unirtos-cli ls-sdk -r -f
@@ -724,9 +734,9 @@ unirtos-cli ls-demos -f
 
 ---
 
-### Q6：多个项目共用同一个 SDK，如何配置
+### Q6: How can multiple projects share one SDK?
 
-`unirtos_root` 字段控制所有版本的统一存储位置，默认 `~/.unirtos`。多个项目可以在各自的 `env_config.json` 中留空（共享默认路径），不同版本会独立共存，互不干扰。如需隔离存储，填入不同路径即可：
+The `unirtos_root` field controls the common storage location. It defaults to `~/.unirtos`. Multiple projects can leave it empty to share the default path. Different versions are stored independently. To isolate storage, set a different path:
 
 ```json
 {
@@ -737,6 +747,6 @@ unirtos-cli ls-demos -f
 
 ---
 
-### Q7：如何在离线环境中使用
+### Q7: How do I use the CLI in an offline environment?
 
-在联网机器上执行一次 `env-setup` 完成所有拉取后，将整个 `~/.unirtos/` 目录复制到离线机器的同路径下，然后 `env-setup` 会因版本匹配直接跳过拉取步骤，`build` 可正常使用。
+On a connected machine, run `env-setup` once to download everything. Copy the complete `~/.unirtos/` directory to the same path on the offline machine. `env-setup` will then skip downloads when versions match, and `build` will work normally.
