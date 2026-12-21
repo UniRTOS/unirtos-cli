@@ -1,4 +1,5 @@
-include README.md
+include README.MD
+include README.zh.md
 # Include all app-tmpl files (including hidden files like .gitignore)
 recursive-include unirtos_cli/app-tmpl .*
 recursive-include unirtos_cli/app-tmpl *

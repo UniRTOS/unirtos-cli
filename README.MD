@@ -2,7 +2,7 @@
 
 English | [中文](https://github.com/UniRTOS/unirtos-cli/blob/master/README.zh.md)
 
-**Version:** unirtos-cli v1.0.20+
+**Version:** unirtos-cli v1.1.0+
 **Supported platforms:** Windows / Linux / macOS (the current compilation toolchain supports Windows only)
 
 ---
@@ -337,7 +337,7 @@ unirtos-cli version
 Example output:
 
 ```text
-unirtos-cli v1.0.20
+unirtos-cli v1.1.0
 ```
 
 ---

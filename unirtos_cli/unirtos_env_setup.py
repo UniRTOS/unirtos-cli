@@ -35,7 +35,10 @@ except ImportError:
 
 # SSL certificate verification: Use certifi for security, only disable for specific trusted URLs
 if certifi:
-    ssl._create_default_https_context = ssl.create_default_context(cafile=certifi.where())
+    def _create_default_https_context():
+        return ssl.create_default_context(cafile=certifi.where())
+
+    ssl._create_default_https_context = _create_default_https_context
 # Note: For GitHub/Gitee git operations, use git's built-in SSL handling which respects system certificates
 
 # ===================== Core Configuration =====================

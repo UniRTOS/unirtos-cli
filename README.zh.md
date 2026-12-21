@@ -2,7 +2,7 @@
 
 [English](https://github.com/UniRTOS/unirtos-cli/blob/master/README.MD) | 中文
 
-**版本：** unirtos-cli v1.0.20+
+**版本：** unirtos-cli v1.1.0+
 **适用平台：** Windows / Linux / macOS（目前编译工具链仅支持 Windows 系统）
 
 ---
@@ -337,7 +337,7 @@ unirtos-cli version
 **示例输出：**
 
 ```
-unirtos-cli v1.0.20
+unirtos-cli v1.1.0
 ```
 
 ---
